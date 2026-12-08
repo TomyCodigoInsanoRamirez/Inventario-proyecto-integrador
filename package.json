@@ -1,0 +1,17 @@
+{
+  "name": "techdistribution-inventory",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "dev:infra": "docker compose -f environments/development/compose.yml up -d --wait",
+    "dev:infra:down": "docker compose -f environments/development/compose.yml down",
+    "deploy:config": "node tools/deploy.mjs config",
+    "deploy:build": "node tools/deploy.mjs build",
+    "deploy:up": "node tools/deploy.mjs up",
+    "deploy:status": "node tools/deploy.mjs status",
+    "deploy:down": "node tools/deploy.mjs down"
+  }
+}
