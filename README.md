@@ -100,9 +100,10 @@ TARGET_ENV=test ENV_FILE=/ruta/al/env node tools/deploy.mjs down     # conserva 
 | Proyecto Docker | `td-test-inventory` | `td-prod-inventory` |
 | Red web compartida (la crea Administración) | `td-test-web-access` | `td-prod-web-access` |
 | Red Kafka compartida (la crea Administración) | `td-test-kafka-events` | `td-prod-kafka-events` |
+| Red de entrada del Nginx único (la crea Administración) | `td-ingress`, alias `td-test-inventory` y `td-test-frontend-inventory` | `td-ingress`, alias `td-prod-inventory` y `td-prod-frontend-inventory` |
 | MySQL | Contenedor y volumen propios en red interna | Contenedor y volumen propios en red interna |
 
-Ningún servicio publica puertos en el host: el proxy HTTPS de Administración envía
+Ningún servicio publica puertos en el host: el único Nginx (Administración prod) envía
 `/front-2/` al cliente y `/api-2/` al servidor (traducido a `/api/inventory/`). El `JWT_SECRET` debe ser
 el mismo que el de Auth y Compras **dentro del mismo ambiente**.
 
