@@ -21,6 +21,9 @@ jobs:
           node --check tools/deploy.mjs
           node --check tools/seeds/deploy.mjs
           node --test tools/seeds/scope.test.mjs
+          if grep -q "deploy.mjs seed" Jenkinsfile.prod; then echo "Jenkinsfile.prod no debe sembrar datos"; exit 1; fi
+          grep -q "credentials(.inventory-test-env.)" Jenkinsfile.test
+          grep -q "credentials(.inventory-prod-env.)" Jenkinsfile.prod
           docker compose --env-file environments/deployment/.env.test.example -f environments/deployment/compose.yml config --quiet
           docker compose --env-file environments/deployment/.env.prod.example -f environments/deployment/compose.yml config --quiet
           docker compose -f environments/development/compose.yml config --quiet
