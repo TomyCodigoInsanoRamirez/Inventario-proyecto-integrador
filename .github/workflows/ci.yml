@@ -16,6 +16,12 @@ jobs:
           node-version: "24"
           cache: npm
           cache-dependency-path: client/package-lock.json
+      - name: Validate deployment definitions without starting containers
+        run: |
+          node --check tools/deploy.mjs
+          docker compose --env-file environments/deployment/.env.test.example -f environments/deployment/compose.yml config --quiet
+          docker compose --env-file environments/deployment/.env.prod.example -f environments/deployment/compose.yml config --quiet
+          docker compose -f environments/development/compose.yml config --quiet
       - name: Client lint, types and unit tests
         working-directory: client
         run: |
@@ -38,3 +44,7 @@ jobs:
         run: |
           chmod +x mvnw
           ./mvnw -B -ntp verify
+      - name: Build container images
+        run: |
+          docker build -t inventory-server:ci server
+          docker build -t inventory-client:ci client

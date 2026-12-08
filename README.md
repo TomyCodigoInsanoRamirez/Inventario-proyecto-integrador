@@ -52,3 +52,62 @@ que Compras mantenga su propia copia del catálogo.
 - **Administración:** emite los tokens, publica los usuarios en `auth.users.events` y
   opera Kafka y el proxy HTTPS compartido. Debe desplegarse antes que Inventario.
 - **Compras:** consume los eventos de producto. Inventario no depende de Compras.
+
+## Estructura
+
+```text
+client/                     Aplicación web (React, Vite, PWA) — ver client/README.md
+server/                     API, consumidor de usuarios y migraciones (Spring Boot) — ver server/README.md
+contracts/events/           Contratos JSON Schema de eventos, idénticos en los tres sistemas
+environments/development/   MySQL local para desarrollo
+environments/deployment/    Compose de test y prod y ejemplos de sus env-files
+tools/                      Herramienta de despliegue por ambiente
+deployment.json             Identifica la aplicación y sus carpetas client/server
+```
+
+## Desarrollo local
+
+Requisitos: Docker con Compose v2, Node 24 / npm 11 y JDK 21.
+
+```bash
+npm run dev:infra                    # MySQL en 127.0.0.1:3306
+cd server && cp .env.example .env    # ajustar JWT_SECRET al de Auth
+./mvnw spring-boot:run               # API en http://localhost:8081 (Swagger: /docs)
+cd ../client && npm ci && npm run dev  # http://localhost:5174/
+```
+
+Para iniciar sesión y recibir usuarios se necesitan Auth y Kafka del sistema de
+Administración en sus puertos locales (`3001` y `9092`). `npm run dev:infra:down`
+detiene MySQL conservando su volumen.
+
+## Despliegue
+
+Test y prod usan el mismo `environments/deployment/compose.yml` con un env-file
+distinto, entregado por Jenkins como *Secret file* (`inventory-test-env` e
+`inventory-prod-env`). Los ejemplos están en `environments/deployment/`; los valores
+reales nunca se versionan.
+
+```bash
+TARGET_ENV=test ENV_FILE=/ruta/al/env node tools/deploy.mjs config   # valida sin imprimir secretos
+TARGET_ENV=test ENV_FILE=/ruta/al/env node tools/deploy.mjs build    # una imagen a la vez
+TARGET_ENV=test ENV_FILE=/ruta/al/env node tools/deploy.mjs up       # espera healthchecks
+TARGET_ENV=test ENV_FILE=/ruta/al/env node tools/deploy.mjs status
+TARGET_ENV=test ENV_FILE=/ruta/al/env node tools/deploy.mjs down     # conserva volúmenes
+```
+
+| Recurso | Test | Producción |
+| --- | --- | --- |
+| Proyecto Docker | `td-test-inventory` | `td-prod-inventory` |
+| Red web compartida (la crea Administración) | `td-test-web-access` | `td-prod-web-access` |
+| Red Kafka compartida (la crea Administración) | `td-test-kafka-events` | `td-prod-kafka-events` |
+| MySQL | Contenedor y volumen propios en red interna | Contenedor y volumen propios en red interna |
+
+Ningún servicio publica puertos en el host: el proxy HTTPS de Administración envía
+`/inventario/` al cliente y `/api/inventory/` al servidor. El `JWT_SECRET` debe ser
+el mismo que el de Auth y Compras **dentro del mismo ambiente**.
+
+## Flujo de ramas
+
+`main` conserva solo el commit inicial. Cada cambio se hace en una rama `feature/*`
+o `fix/*` desde `develop` y entra por PR con el check `application-ci` en verde. Las
+entregas se promueven con un PR `develop → test` y, una vez validadas, `test → prod`.
