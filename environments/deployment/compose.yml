@@ -1,0 +1,122 @@
+# Despliegue de test y prod: mismo archivo, cada ambiente con su env-file de Jenkins.
+name: ${STACK_PREFIX:?Configura STACK_PREFIX}-inventory
+services:
+  # Crea inventory_db_<ambiente> y su usuario en el MySQL único (td-mysql), que
+  # tools/deploy.mjs levanta y espera antes de este proyecto.
+  mysql-init:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Configura MYSQL_ROOT_PASSWORD}
+      INVENTORY_DB_PASSWORD: ${INVENTORY_DB_PASSWORD:?Configura INVENTORY_DB_PASSWORD}
+      INVENTORY_DB_NAME: inventory_db_${DEPLOY_ENV:?Configura DEPLOY_ENV}
+      INVENTORY_DB_USER: inventory_user_${DEPLOY_ENV:?Configura DEPLOY_ENV}
+    entrypoint:
+      - sh
+      - /runtime/retry-command.sh
+      - sh
+      - /runtime/mysql-init.sh
+    volumes:
+      - ./runtime:/runtime:ro
+    restart: "no"
+    mem_limit: 128m
+    networks:
+      - mysql
+  inventory:
+    build:
+      context: ../../server
+    stop_grace_period: 30s
+    image: ${IMAGE_PREFIX:-techdistribution}/inventory:${IMAGE_TAG:?Configura IMAGE_TAG}
+    environment:
+      DOCS_ENABLED: ${DOCS_ENABLED:?Configura DOCS_ENABLED}
+      JWT_SECRET: ${JWT_SECRET:?Configura JWT_SECRET}
+      JWT_MAX_TTL_SECONDS: "900"
+      DB_HOST: mysql-inventory
+      DB_PORT: "3306"
+      DB_NAME: inventory_db_${DEPLOY_ENV:?Configura DEPLOY_ENV}
+      DB_USER: inventory_user_${DEPLOY_ENV:?Configura DEPLOY_ENV}
+      DB_PASSWORD: ${INVENTORY_DB_PASSWORD:?Configura INVENTORY_DB_PASSWORD}
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      JAVA_TOOL_OPTIONS: -Xms64m -Xmx256m -XX:MaxMetaspaceSize=192m -XX:ReservedCodeCacheSize=64m -XX:MaxDirectMemorySize=64m
+    entrypoint: []
+    command:
+      - java
+      - -jar
+      - app.jar
+    depends_on:
+      mysql-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -c
+        - "exec 3<>/dev/tcp/127.0.0.1/8081; printf 'GET /health/live HTTP/1.0\r\nHost: localhost\r\n\r\n' >&3; read -r status <&3; [[ \"$$status\" == *' 200 '* ]]"
+      interval: 30s
+      timeout: 10s
+      retries: 20
+      start_period: 90s
+    init: true
+    restart: unless-stopped
+    mem_limit: 640m
+    networks:
+      inventory-private: {}
+      platform-web: {}
+      platform-events: {}
+      mysql: {}
+      ingress:
+        aliases:
+          - ${STACK_PREFIX:?Configura STACK_PREFIX}-inventory
+  frontend-inventory:
+    build:
+      context: ../../client
+    image: ${IMAGE_PREFIX:-techdistribution}/inventory-app:${IMAGE_TAG:?Configura IMAGE_TAG}
+    restart: unless-stopped
+    networks:
+      inventory-private: {}
+      platform-web: {}
+      ingress:
+        aliases:
+          - ${STACK_PREFIX:?Configura STACK_PREFIX}-frontend-inventory
+    mem_limit: 64m
+  seed:
+    image: node:24-alpine
+    profiles:
+      - seed
+    environment:
+      NODE_ENV: development
+      DEPLOY_ENV: ${DEPLOY_ENV:?Configura DEPLOY_ENV}
+      SEED_ALLOW_INTERNAL: ${SEED_ALLOW_INTERNAL:-false}
+      SEED_SCOPE: inventory
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-admin.test@example.com}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-}
+    volumes:
+      - ../../tools:/tools:ro
+      # tools/project.mjs lee deployment.json desde la carpeta padre de /tools.
+      - ../../deployment.json:/deployment.json:ro
+    command:
+      - node
+      - /tools/seeds/deploy.mjs
+    networks:
+      - platform-web
+    depends_on:
+      inventory:
+        condition: service_healthy
+    mem_limit: 128m
+    restart: "no"
+networks:
+  inventory-private:
+    internal: true
+  platform-web:
+    name: ${STACK_PREFIX:?Configura STACK_PREFIX}-web-access
+    external: true
+  platform-events:
+    name: ${STACK_PREFIX:?Configura STACK_PREFIX}-kafka-events
+    external: true
+  # El Nginx de prod llega aquí al API y al cliente por su alias de ambiente.
+  ingress:
+    name: td-ingress
+    external: true
+  # Red del MySQL único (td-mysql); la crea tools/deploy.mjs.
+  mysql:
+    name: td-mysql
+    external: true

@@ -1,0 +1,25 @@
+{
+  "id": "/front-2/",
+  "name": "TechDistribution Inventario",
+  "short_name": "TD Inventario",
+  "lang": "es",
+  "start_url": "/front-2/",
+  "scope": "/front-2/",
+  "display": "standalone",
+  "background_color": "#f4f3ed",
+  "theme_color": "#245b43",
+  "icons": [
+    {
+      "src": "/front-2/icons/app.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/front-2/icons/maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "application": "inventory",
+  "client": "client",
+  "server": "server"
+}

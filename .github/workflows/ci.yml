@@ -1,0 +1,56 @@
+name: Application CI
+on:
+  push:
+    branches: [develop, test, prod]
+  pull_request:
+    branches: [develop, test, prod]
+permissions:
+  contents: read
+jobs:
+  application-ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - name: Validate deployment definitions without starting containers
+        run: |
+          node --check tools/deploy.mjs
+          node --check tools/seeds/deploy.mjs
+          node --test tools/seeds/scope.test.mjs
+          if grep -q "deploy.mjs seed" Jenkinsfile.prod; then echo "Jenkinsfile.prod no debe sembrar datos"; exit 1; fi
+          grep -q "credentials(.inventory-test-env.)" Jenkinsfile.test
+          grep -q "credentials(.inventory-prod-env.)" Jenkinsfile.prod
+          docker compose --env-file environments/deployment/.env.test.example -f environments/deployment/compose.yml config --quiet
+          docker compose --env-file environments/deployment/.env.prod.example -f environments/deployment/compose.yml config --quiet
+          docker compose --env-file environments/deployment/.env.prod.example -f environments/deployment/compose.mysql.yml config --quiet
+          docker compose -f environments/development/compose.yml config --quiet
+      - name: Client lint, types and unit tests
+        working-directory: client
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run lint
+          npm run typecheck
+          npm test
+      - name: Client end-to-end tests
+        working-directory: client
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:e2e
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Server build and tests
+        working-directory: server
+        run: |
+          chmod +x mvnw
+          ./mvnw -B -ntp verify
+      - name: Build container images
+        run: |
+          docker build -t inventory-server:ci server
+          docker build -t inventory-client:ci client
