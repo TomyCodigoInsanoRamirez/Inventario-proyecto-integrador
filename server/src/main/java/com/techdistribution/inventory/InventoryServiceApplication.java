@@ -1,5 +1,6 @@
 package com.techdistribution.inventory;
 
+import com.techdistribution.inventory.projection.DlqIncidentCommand;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
@@ -9,6 +10,9 @@ import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 public class InventoryServiceApplication {
 
 	public static void main(String[] args) {
+		if (DlqIncidentCommand.handles(args)) {
+			System.exit(DlqIncidentCommand.run(args));
+		}
 		SpringApplication.run(InventoryServiceApplication.class, args);
 	}
 
