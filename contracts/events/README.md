@@ -30,4 +30,6 @@ Ejemplo UserCreated:
 }
 ```
 
-La entrega, inbox/outbox, DLQ y reconstrucción se rigen por el [protocolo](../../docs/architecture/event-driven-communication.md). Una ampliación incompatible requiere schema nuevo, consumidores compatibles y migración; no cambiar silenciosamente la semántica de v1.
+La entrega es al menos una vez: el productor guarda el evento en su outbox dentro de la misma transacción que el cambio y lo publica después; el consumidor registra cada `eventId` en su inbox para ignorar duplicados, confirma el offset solo después de su commit y envía a la DLQ los mensajes que no puede procesar. Si la retención de Kafka ya venció, la proyección se reconstruye con un snapshot y sus watermarks. Estos archivos deben mantenerse idénticos en los tres sistemas.
+
+Una ampliación incompatible requiere schema nuevo, consumidores compatibles y migración; no cambiar silenciosamente la semántica de v1.
