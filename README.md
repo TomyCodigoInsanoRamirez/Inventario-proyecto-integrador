@@ -106,6 +106,17 @@ Ningún servicio publica puertos en el host: el proxy HTTPS de Administración e
 `/inventario/` al cliente y `/api/inventory/` al servidor. El `JWT_SECRET` debe ser
 el mismo que el de Auth y Compras **dentro del mismo ambiente**.
 
+## Datos de prueba
+
+Solo en test, después de desplegar: `TARGET_ENV=test ENV_FILE=/ruta node tools/deploy.mjs seed`.
+El seed inicia sesión con el ADMIN de test, espera a que su usuario esté proyectado
+desde Kafka y crea ocho productos `DEMO-*` (uno inactivo) por la API. Repetirlo no
+duplica productos ni restablece existencias ya modificadas. Producción rechaza el
+seed: `deploy.mjs` lo bloquea y el pipeline de prod no tiene esa etapa.
+
+Orden de la primera carga del equipo: Administración (ADMIN y usuarios demo) →
+Inventario (productos) → Compras (órdenes).
+
 ## Flujo de ramas
 
 `main` conserva solo el commit inicial. Cada cambio se hace en una rama `feature/*`
