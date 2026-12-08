@@ -19,6 +19,8 @@ jobs:
       - name: Validate deployment definitions without starting containers
         run: |
           node --check tools/deploy.mjs
+          node --check tools/seeds/deploy.mjs
+          node --test tools/seeds/scope.test.mjs
           docker compose --env-file environments/deployment/.env.test.example -f environments/deployment/compose.yml config --quiet
           docker compose --env-file environments/deployment/.env.prod.example -f environments/deployment/compose.yml config --quiet
           docker compose -f environments/development/compose.yml config --quiet

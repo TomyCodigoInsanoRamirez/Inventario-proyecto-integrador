@@ -11,6 +11,7 @@
     "deploy:config": "node tools/deploy.mjs config",
     "deploy:build": "node tools/deploy.mjs build",
     "deploy:up": "node tools/deploy.mjs up",
+    "deploy:seed": "node tools/deploy.mjs seed",
     "deploy:status": "node tools/deploy.mjs status",
     "deploy:down": "node tools/deploy.mjs down"
   }
