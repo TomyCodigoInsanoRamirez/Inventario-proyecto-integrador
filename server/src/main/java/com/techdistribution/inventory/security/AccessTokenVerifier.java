@@ -16,7 +16,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Valida localmente el access token común (docs/standards/jwt-and-sessions.md):
+ * Valida localmente el access token común que emite Auth:
  * firma HS256, algoritmo fijo, emisor, audiencia, vigencia, TTL máximo, tipos de
  * todos los claims y combinación rol/sistema. No consulta a Auth.
  */

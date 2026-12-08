@@ -3,7 +3,7 @@ package com.techdistribution.inventory.common.api;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 /**
- * Envoltura estándar de éxito (docs/standards/api-responses.md). {@code data}
+ * Envoltura estándar de éxito común a las APIs de la plataforma. {@code data}
  * siempre se serializa, incluso como {@code null}; {@code meta} solo cuando existe.
  */
 public record ApiResponse<T>(
