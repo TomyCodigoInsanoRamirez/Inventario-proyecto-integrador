@@ -117,6 +117,27 @@ seed: `deploy.mjs` lo bloquea y el pipeline de prod no tiene esa etapa.
 Orden de la primera carga del equipo: Administración (ADMIN y usuarios demo) →
 Inventario (productos) → Compras (órdenes).
 
+## Jenkins
+
+Dos jobs *Pipeline from SCM* sobre el agente `techdistribution-deploy` (Git, Node 24 y
+Docker Compose v2, un ejecutor):
+
+| Job | Rama | Script Path | Credencial (*Secret file*) |
+| --- | --- | --- | --- |
+| Inventario test | `*/test` | `Jenkinsfile.test` | `inventory-test-env` |
+| Inventario prod | `*/prod` | `Jenkinsfile.prod` | `inventory-prod-env` |
+
+Cada build etiqueta las imágenes con el ambiente y el SHA, valida el env-file sin
+imprimirlo, construye una imagen a la vez, despliega esperando healthchecks y
+registra el estado. Solo test carga datos de prueba. Los jobs se disparan con el
+webhook de GitHub al fusionar en `test` o `prod`; los PR se validan con GitHub
+Actions, nunca con estos jobs. No ejecutar `cleanWs()`: Compose usa archivos del
+workspace.
+
+Inventario se despliega después de Administración en cada ambiente: necesita las
+redes `td-<env>-web-access` y `td-<env>-kafka-events`, Auth y Kafka. Si aún no
+existen, el job falla en `up` y se repite cuando estén listas.
+
 ## Flujo de ramas
 
 `main` conserva solo el commit inicial. Cada cambio se hace en una rama `feature/*`
