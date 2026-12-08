@@ -76,6 +76,31 @@ services:
       - inventory-private
       - platform-web
     mem_limit: 64m
+  seed:
+    image: node:24-alpine
+    profiles:
+      - seed
+    environment:
+      NODE_ENV: development
+      DEPLOY_ENV: ${DEPLOY_ENV:?Configura DEPLOY_ENV}
+      SEED_ALLOW_INTERNAL: ${SEED_ALLOW_INTERNAL:-false}
+      SEED_SCOPE: inventory
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-admin.test@example.com}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-}
+    volumes:
+      - ../../tools:/tools:ro
+      # tools/project.mjs lee deployment.json desde la carpeta padre de /tools.
+      - ../../deployment.json:/deployment.json:ro
+    command:
+      - node
+      - /tools/seeds/deploy.mjs
+    networks:
+      - platform-web
+    depends_on:
+      inventory:
+        condition: service_healthy
+    mem_limit: 128m
+    restart: "no"
 networks:
   inventory-private:
     internal: true
