@@ -119,8 +119,9 @@ Inventario (productos) → Compras (órdenes).
 
 ## Jenkins
 
-Dos jobs *Pipeline from SCM* sobre el agente `techdistribution-deploy` (Git, Node 24 y
-Docker Compose v2, un ejecutor):
+Dos jobs *Pipeline from SCM* sobre el `Built-In Node` predeterminado (Git, Node 24
+y Docker Compose v2, un ejecutor). Los Jenkinsfiles usan `agent any`, por lo que
+no requieren una etiqueta personalizada:
 
 | Job | Rama | Script Path | Credencial (*Secret file*) |
 | --- | --- | --- | --- |
