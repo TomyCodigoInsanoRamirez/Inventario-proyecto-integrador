@@ -1,0 +1,28 @@
+# Variables de entorno: solo se versionan los ejemplos
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Servidor (Spring Boot / Maven)
+target/
+*.jar
+*.war
+!server/.mvn/wrapper/*.jar
+application-local.*
+application-secret.*
+application-prod.*
+
+# Cliente (Node / Vite / Playwright)
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+npm-debug.log*
+
+# Editores y sistema operativo
+.vscode/
+.idea/
+.DS_Store
+*.swp
