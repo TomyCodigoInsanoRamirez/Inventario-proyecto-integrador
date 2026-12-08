@@ -1,7 +1,7 @@
 # Cliente web de Inventario
 
 Aplicación de almacén en React 19, Vite y TypeScript. En producción el proxy HTTPS la
-publica bajo `/inventario/`; en desarrollo Vite la sirve desde la raíz. Requiere
+publica bajo `/front-2/`; en desarrollo Vite la sirve desde la raíz. Requiere
 Node 24 y npm 11.
 
 ## Desarrollo
@@ -11,8 +11,8 @@ npm ci
 npm run dev        # http://localhost:5174/
 ```
 
-Vite redirige `/api/auth` a Auth (`127.0.0.1:3001`) y `/api/inventory` al servidor de
-Inventario (`127.0.0.1:8081`). Para usar otros destinos, copiar `.env.example` a
+Vite redirige `/api-1` a Auth (`127.0.0.1:3001`) y `/api-2` al servidor de
+Inventario (`127.0.0.1:8081`), traduciéndolos a `/api/auth` y `/api/inventory`. Para usar otros destinos, copiar `.env.example` a
 `.env` y ajustar `AUTH_PROXY_TARGET` e `INVENTORY_PROXY_TARGET`. El inicio de sesión
 necesita el servidor de Auth del sistema de Administración.
 
@@ -40,7 +40,7 @@ comparte la sesión con los clientes de otros sistemas.
 
 ## PWA
 
-El manifest y el service worker viven bajo `/inventario/` en producción y bajo `/`
+El manifest y el service worker viven bajo `/front-2/` en producción y bajo `/`
 en desarrollo, con caché `td-inventory`. Para instalarla, abrir la app sobre HTTPS y
 usar la opción de instalación del navegador. Sin conexión se muestra la página de
 recuperación; los ajustes requieren conexión.
