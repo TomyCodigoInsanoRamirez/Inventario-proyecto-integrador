@@ -101,11 +101,19 @@ TARGET_ENV=test ENV_FILE=/ruta/al/env node tools/deploy.mjs down     # conserva 
 | Red web compartida (la crea Administración) | `td-test-web-access` | `td-prod-web-access` |
 | Red Kafka compartida (la crea Administración) | `td-test-kafka-events` | `td-prod-kafka-events` |
 | Red de entrada del Nginx único (la crea Administración) | `td-ingress`, alias `td-test-inventory` y `td-test-frontend-inventory` | `td-ingress`, alias `td-prod-inventory` y `td-prod-frontend-inventory` |
-| MySQL | Contenedor y volumen propios en red interna | Contenedor y volumen propios en red interna |
+| MySQL (único para los dos ambientes) | Proyecto `td-mysql`, red interna `td-mysql`; base `inventory_db_test` y usuario `inventory_user_test` | El mismo servidor; base `inventory_db_prod` y usuario `inventory_user_prod` |
 
 Ningún servicio publica puertos en el host: el único Nginx (Administración prod) envía
 `/front-2/` al cliente y `/api-2/` al servidor (traducido a `/api/inventory/`). El `JWT_SECRET` debe ser
 el mismo que el de Auth y Compras **dentro del mismo ambiente**.
+
+Inventario despliega el único MySQL (`environments/deployment/compose.mysql.yml`) en
+un proyecto Compose aparte, antes de la aplicación. Test solo lo crea si no existe y
+nunca lo reinicia; prod aplica los cambios de su definición. `mysql-init` crea la base
+y el usuario de cada ambiente, que no pueden acceder a la base del otro. Desplegar,
+reconstruir o detener la aplicación no recrea ni detiene MySQL, y los datos viven en el
+volumen `td-mysql_mysql_data`. Por eso `MYSQL_ROOT_PASSWORD` debe ser igual en test y
+prod, y nunca se ejecuta `down --volumes` sobre `td-mysql`.
 
 ## Datos de prueba
 
