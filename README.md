@@ -103,7 +103,7 @@ TARGET_ENV=test ENV_FILE=/ruta/al/env node tools/deploy.mjs down     # conserva 
 | MySQL | Contenedor y volumen propios en red interna | Contenedor y volumen propios en red interna |
 
 Ningún servicio publica puertos en el host: el proxy HTTPS de Administración envía
-`/inventario/` al cliente y `/api/inventory/` al servidor. El `JWT_SECRET` debe ser
+`/front-2/` al cliente y `/api-2/` al servidor (traducido a `/api/inventory/`). El `JWT_SECRET` debe ser
 el mismo que el de Auth y Compras **dentro del mismo ambiente**.
 
 ## Datos de prueba
