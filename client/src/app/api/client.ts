@@ -4,6 +4,7 @@ import axios, {
   type InternalAxiosRequestConfig,
 } from 'axios';
 
+import { withEnvironmentApiPath } from '@/app/api/environment';
 import { ApiError, normalizeApiError } from '@/app/api/error';
 import type { ApiSuccessResponse, PaginationMeta } from '@/app/api/types';
 import { getValidSession, useSessionStore } from '@/app/session/store';
@@ -65,6 +66,7 @@ client.interceptors.request.use((request) => {
     if (session) headers.set('Authorization', `Bearer ${session.accessToken}`);
   }
   config.headers = headers;
+  if (config.url) config.url = withEnvironmentApiPath(config.url);
   return config;
 });
 

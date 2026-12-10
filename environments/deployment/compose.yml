@@ -69,6 +69,9 @@ services:
   frontend-inventory:
     build:
       context: ../../client
+      args:
+        # tools/deploy.mjs: vacío en prod (/front-2/) y -test en test (/front-2-test/).
+        VITE_ENV_SUFFIX: ${ENV_SUFFIX:-}
     image: ${IMAGE_PREFIX:-techdistribution}/inventory-app:${IMAGE_TAG:?Configura IMAGE_TAG}
     restart: unless-stopped
     networks:

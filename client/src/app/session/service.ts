@@ -1,9 +1,10 @@
 import { apiRequest } from '@/app/api/client';
+import { ENV_NAME_SUFFIX } from '@/app/api/environment';
 import type { RenewableAccessToken } from '@/app/session/types';
 
-const CSRF_COOKIE = 'td_csrf_inventory';
-export const REFRESH_LOCK_NAME = 'techdistribution-auth-refresh-inventory';
-export const SESSION_CHANNEL_NAME = 'techdistribution-session-inventory';
+const CSRF_COOKIE = `td_csrf_inventory${ENV_NAME_SUFFIX}`;
+export const REFRESH_LOCK_NAME = `techdistribution-auth-refresh-inventory${ENV_NAME_SUFFIX}`;
+export const SESSION_CHANNEL_NAME = `techdistribution-session-inventory${ENV_NAME_SUFFIX}`;
 
 interface LoginRequest {
   email: string;
