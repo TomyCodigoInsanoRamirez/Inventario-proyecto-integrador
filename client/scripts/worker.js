@@ -18,7 +18,7 @@ self.addEventListener('fetch', (event) => {
     request.method !== 'GET' ||
     url.origin !== self.location.origin ||
     request.headers.has('Authorization') ||
-    /^\/(api(-[123])?|docs|health)(\/|$)/.test(url.pathname)
+    /^\/(api(-[123](-test)?)?|docs|health)(\/|$)/.test(url.pathname)
   )
     return;
 
@@ -30,7 +30,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request).catch(
         async () =>
-          (await cache.matchPrecache('/front-2/offline.html')) ??
+          (await cache.matchPrecache(`${__BASE__}offline.html`)) ??
           Response.error(),
       ),
     );

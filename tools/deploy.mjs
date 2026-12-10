@@ -81,7 +81,12 @@ try {
       cwd: root,
       stdio: "inherit",
       windowsHide: true,
-      env: { ...process.env, COMPOSE_PARALLEL_LIMIT: "1" },
+      // Test shares the prod domain under /front-N-test/ and /api-N-test/.
+      env: {
+        ...process.env,
+        COMPOSE_PARALLEL_LIMIT: "1",
+        ENV_SUFFIX: production ? "" : "-test",
+      },
     });
     if (result.error || result.status !== 0)
       throw new Error(`Falló Docker: ${args[0]}.`);
