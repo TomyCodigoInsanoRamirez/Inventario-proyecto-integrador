@@ -10,9 +10,13 @@ const fromSource = (relativePath: string) =>
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   const development = mode === 'development';
+  // Vacío en prod; -test en el build de test, publicado en /front-2-test/.
+  const envSuffix = env.VITE_ENV_SUFFIX ?? '';
+  if (!['', '-test'].includes(envSuffix))
+    throw new Error('VITE_ENV_SUFFIX debe estar vacío o ser -test.');
 
   return {
-    base: development ? '/' : '/front-2/',
+    base: development ? '/' : `/front-2${envSuffix}/`,
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {
