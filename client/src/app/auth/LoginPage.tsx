@@ -46,40 +46,10 @@ export function LoginPage() {
 
   return (
     <main className="grid min-h-screen bg-canvas text-ink lg:grid-cols-[0.9fr_1.1fr]">
-      <section className="warehouse-login hidden p-12 lg:flex lg:flex-col lg:justify-between xl:p-16">
-        <div className="flex items-center gap-3 font-semibold">
-          <span className="grid size-11 place-items-center rounded-md border border-white/30 text-on-brand">
-            <Boxes aria-hidden="true" />
-          </span>
-          TechDistribution
-        </div>
-        <div>
-          <p className="text-xs font-bold tracking-[0.24em] text-amber-200 uppercase">
-            Operación de inventario
-          </p>
-          <h1 className="mt-5 max-w-xl text-5xl leading-tight font-bold tracking-tight xl:text-6xl">
-            Tu almacén, bajo control.
-          </h1>
-          <p className="mt-5 max-w-xl text-lg leading-8 text-on-brand/80">
-            Accede con una cuenta asignada al sistema de Inventario.
-          </p>
-          <div className="mt-12 grid gap-5 border-t border-white/20 pt-8">
-            {[
-              'Catálogo de productos',
-              'Existencias auditadas',
-              'Conteo, entradas y salidas',
-            ].map((label, index) => (
-              <p key={label} className="flex items-center gap-4 text-sm">
-                <span className="font-mono text-amber-200">0{index + 1}</span>
-                {label}
-              </p>
-            ))}
-          </div>
-        </div>
-        <p className="text-xs tracking-widest text-on-brand/60 uppercase">
-          TechDistribution / Almacén
-        </p>
-      </section>
+      <section
+        aria-hidden="true"
+        className="warehouse-login hidden p-12 lg:flex lg:flex-col lg:justify-between xl:p-16"
+      />
 
       <section className="grid place-items-center p-6">
         <div className="w-full max-w-md rounded-lg border border-line border-t-4 border-t-brand bg-surface p-7 shadow-sm sm:p-9">
